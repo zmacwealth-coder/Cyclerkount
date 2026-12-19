@@ -2,6 +2,7 @@
 
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
+import { headers } from "next/headers";
 import { AuthError } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { signIn, signOut } from "@/lib/auth";
@@ -171,7 +172,14 @@ export async function requestPasswordResetAction(
       },
     });
 
-    const baseUrl = process.env.AUTH_URL ?? "http://localhost:3000";
+    const requestHeaders = await headers();
+    const host =
+      requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+    const proto = requestHeaders.get("x-forwarded-proto") ?? "https";
+    const baseUrl =
+      process.env.AUTH_URL ??
+      (host ? `${proto}://${host}` : undefined) ??
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
     const resetUrl = `${baseUrl}/auth/reset-password?token=${rawToken}`;
 
     await sendPasswordResetNotification({
