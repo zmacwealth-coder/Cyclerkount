@@ -1,13 +1,16 @@
 import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
+import { env } from "@/lib/env";
 
 const protectedPrefixes = ["/dashboard", "/log", "/analytics", "/profile"];
 
 export const authConfig = {
+  secret: env.AUTH_SECRET,
+  trustHost: env.AUTH_TRUST_HOST,
   providers: [
     Google({
-      clientId: process.env.AUTH_GOOGLE_ID ?? "",
-      clientSecret: process.env.AUTH_GOOGLE_SECRET ?? "",
+      clientId: env.GOOGLE_CLIENT_ID ?? "",
+      clientSecret: env.GOOGLE_CLIENT_SECRET ?? "",
       allowDangerousEmailAccountLinking: true,
     }),
   ],

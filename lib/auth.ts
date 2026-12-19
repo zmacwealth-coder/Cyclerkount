@@ -2,12 +2,15 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
+import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "@/lib/auth.config";
 import { normalizeIdentifier, signInSchema } from "@/lib/validators";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  secret: env.AUTH_SECRET,
+  trustHost: env.AUTH_TRUST_HOST,
   adapter: PrismaAdapter(prisma),
   session: {
     strategy: "jwt",
