@@ -55,9 +55,10 @@ export default async function DashboardPage() {
     updatedAt: n.updatedAt.toISOString(),
   }));
 
+  const now = new Date();
   const prediction = getDashboardPrediction(
     logs,
-    new Date(),
+    now,
     user.cycleGoalDays,
     user.periodLengthDays
   );
@@ -66,6 +67,7 @@ export default async function DashboardPage() {
     <AppShell>
       <DashboardClient
         userName={user.name ?? "there"}
+        serverNowIso={now.toISOString()}
         logs={logs}
         dailyNotes={dailyNotes}
         prediction={{

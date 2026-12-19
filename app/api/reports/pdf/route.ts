@@ -302,7 +302,7 @@ export async function GET(request: NextRequest) {
     const rangePages = doc.bufferedPageRange();
     for (let i = 0; i < rangePages.count; i++) {
       doc.switchToPage(i);
-      const footerY = doc.page.height - 42;
+      const footerY = doc.page.height - 34;
       doc
         .fillColor("#5A4F57")
         .font("Helvetica")
@@ -311,13 +311,13 @@ export async function GET(request: NextRequest) {
           "Disclaimer: CyclerKount reports are for personal informational tracking only and do not constitute medical advice or diagnosis.",
           48,
           footerY,
-          { width: pageWidth - 70, align: "left" }
+          { width: pageWidth - 70, align: "left", lineBreak: false }
         )
         .text(
           `Page ${i + 1} of ${rangePages.count}`,
           48 + pageWidth - 65,
           footerY,
-          { width: 65, align: "right" }
+          { width: 65, align: "right", lineBreak: false }
         );
     }
   });

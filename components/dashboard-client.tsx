@@ -63,11 +63,13 @@ function noteDotClass(category: NoteCategoryValue): string {
 
 export function DashboardClient({
   userName,
+  serverNowIso,
   logs,
   dailyNotes,
   prediction,
 }: {
   userName: string;
+  serverNowIso: string;
   logs: CycleLogEntry[];
   dailyNotes: DailyNoteEntry[];
   prediction: SerializedPrediction;
@@ -86,7 +88,7 @@ export function DashboardClient({
     return map;
   }, [dailyNotes]);
 
-  const now = new Date();
+  const now = useMemo(() => new Date(serverNowIso), [serverNowIso]);
   const [viewYear, setViewYear] = useState(now.getUTCFullYear());
   const [viewMonth, setViewMonth] = useState(now.getUTCMonth());
 
