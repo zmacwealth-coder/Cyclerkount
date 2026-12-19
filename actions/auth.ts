@@ -3,7 +3,9 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
+import { isGoogleOAuthConfigured } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { signIn, signOut } from "@/lib/auth";
 import { sendPasswordResetNotification } from "@/lib/notifications";
@@ -45,28 +47,38 @@ export async function signUpAction(
   }
 
   const norm = normalizeIdentifier(parsed.data.identifier);
-  const existing =
-    norm.type === "email"
-      ? await prisma.user.findUnique({ where: { email: norm.value } })
-      : await prisma.user.findUnique({ where: { phone: norm.value } });
 
-  if (existing) {
+  try {
+    const existing =
+      norm.type === "email"
+        ? await prisma.user.findUnique({ where: { email: norm.value } })
+        : await prisma.user.findUnique({ where: { phone: norm.value } });
+
+    if (existing) {
+      return {
+        success: false,
+        message: `An account with this ${norm.type} already exists.`,
+      };
+    }
+
+    const passwordHash = await bcrypt.hash(parsed.data.password, 12);
+
+    await prisma.user.create({
+      data: {
+        name: parsed.data.name,
+        email: norm.type === "email" ? norm.value : null,
+        phone: norm.type === "phone" ? norm.value : null,
+        passwordHash,
+      },
+    });
+  } catch (error) {
+    console.error("[signUpAction] Database error during sign-up:", error);
     return {
       success: false,
-      message: `An account with this ${norm.type} already exists.`,
+      message:
+        "Unable to create your account right now. Please verify your connection and try again.",
     };
   }
-
-  const passwordHash = await bcrypt.hash(parsed.data.password, 12);
-
-  await prisma.user.create({
-    data: {
-      name: parsed.data.name,
-      email: norm.type === "email" ? norm.value : null,
-      phone: norm.type === "phone" ? norm.value : null,
-      passwordHash,
-    },
-  });
 
   try {
     await signIn("credentials", {
@@ -125,6 +137,9 @@ export async function signInWithCredentialsAction(
 }
 
 export async function signInWithGoogleAction() {
+  if (!isGoogleOAuthConfigured) {
+    redirect("/auth/error?error=Configuration");
+  }
   await signIn("google", { redirectTo: "/dashboard" });
 }
 

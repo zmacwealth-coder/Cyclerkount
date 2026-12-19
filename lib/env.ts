@@ -38,14 +38,8 @@ const envSchema = z.object({
     .optional()
     .default("true")
     .transform((val) => val === "true"),
-  AUTH_GOOGLE_ID: z
-    .string()
-    .trim()
-    .min(1, "AUTH_GOOGLE_ID is required for Google OAuth"),
-  AUTH_GOOGLE_SECRET: z
-    .string()
-    .trim()
-    .min(1, "AUTH_GOOGLE_SECRET is required for Google OAuth"),
+  AUTH_GOOGLE_ID: optionalNonEmpty,
+  AUTH_GOOGLE_SECRET: optionalNonEmpty,
   RESEND_API_KEY: optionalNonEmpty,
   TERMII_API_KEY: optionalNonEmpty,
   TERMII_SENDER_ID: optionalNonEmpty,
@@ -76,6 +70,15 @@ if (!parsed.success) {
   throw new Error(message);
 }
 
+if (
+  (parsed.data.AUTH_GOOGLE_ID && !parsed.data.AUTH_GOOGLE_SECRET) ||
+  (!parsed.data.AUTH_GOOGLE_ID && parsed.data.AUTH_GOOGLE_SECRET)
+) {
+  console.warn(
+    "[env] Both AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET must be set to enable Google OAuth."
+  );
+}
+
 export const env = {
   NODE_ENV: parsed.data.NODE_ENV,
   DATABASE_URL: parsed.data.DATABASE_URL,
@@ -91,3 +94,7 @@ export const env = {
   TERMII_API_KEY: parsed.data.TERMII_API_KEY,
   TERMII_SENDER_ID: parsed.data.TERMII_SENDER_ID,
 } as const;
+
+export const isGoogleOAuthConfigured = Boolean(
+  env.AUTH_GOOGLE_ID && env.AUTH_GOOGLE_SECRET
+);
