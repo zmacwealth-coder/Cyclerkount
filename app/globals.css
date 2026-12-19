@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #faf8f6;
+  --bg-surface: #ffffff;
+  --bg-muted: #f3eff2;
+  --text-primary: #1a1619;
+  --text-secondary: #5a4f57;
+  --border-subtle: #e6dfe4;
+  --accent-primary: #9f1239;
+  --accent-hover: #881337;
+  --accent-soft: #ffe4e6;
+  --accent-soft-text: #881337;
+  --accent-foreground: #ffffff;
+  --ovulation-soft: #fef3c7;
+  --ovulation-text: #92400e;
+  --follicular-soft: #dcfce7;
+  --follicular-text: #166534;
+  --luteal-soft: #ede9fe;
+  --luteal-text: #5b21b6;
+}
+
+.dark {
+  --bg-canvas: #120f12;
+  --bg-surface: #1c171b;
+  --bg-muted: #272026;
+  --text-primary: #f7f3f5;
+  --text-secondary: #c0b3bc;
+  --border-subtle: #362d34;
+  --accent-primary: #e11d48;
+  --accent-hover: #f43f5e;
+  --accent-soft: #4c0519;
+  --accent-soft-text: #fda4af;
+  --accent-foreground: #ffffff;
+  --ovulation-soft: #451a03;
+  --ovulation-text: #fcd34d;
+  --follicular-soft: #052e16;
+  --follicular-text: #86efac;
+  --luteal-soft: #2e1065;
+  --luteal-text: #ddd6fe;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
